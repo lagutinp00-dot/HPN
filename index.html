@@ -44,6 +44,28 @@
   .garland i:nth-child(4n+4){background:#3fbf8f; box-shadow:0 0 12px #3fbf8f; animation-delay:1.3s}
   @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
 
+  /* --- пасхалка: перегоревшая лампочка --- */
+  .garland i.egg-dead{animation:none; background:#26324f; box-shadow:none; opacity:.9;
+    position:relative; pointer-events:auto; cursor:pointer; transition:transform .15s}
+  .garland i.egg-dead::before{content:''; position:absolute; inset:-14px}
+  .garland i.egg-dead:hover{transform:scale(1.35)}
+  .garland i.egg-dead:focus-visible{outline:2px solid var(--gold); outline-offset:2px}
+  @keyframes eggflick{0%,22%,48%,100%{opacity:.9; background:#26324f; box-shadow:none}
+    10%,36%{opacity:.55; background:#5c3a52; box-shadow:0 0 7px #e2554f}}
+  .garland i.egg-flick{animation:eggflick .75s ease}
+  .garland i.egg-lit{animation:none; background:#e2554f; box-shadow:0 0 14px #e2554f; opacity:1;
+    pointer-events:none; cursor:default}
+  #egg-overlay{position:fixed; inset:0; z-index:70; display:none; align-items:center;
+    justify-content:center; background:rgba(4,10,26,.72); backdrop-filter:blur(3px); padding:20px}
+  #egg-overlay.show{display:flex}
+  #egg-input{font:inherit; font-size:1.2rem; text-align:center; width:130px; padding:10px;
+    border-radius:10px; border:1px solid rgba(246,201,74,.4); background:rgba(255,255,255,.08);
+    color:var(--text); margin:12px 0 6px; outline:none}
+  #egg-input:focus{border-color:var(--gold)}
+  #egg-hint{min-height:1.4em; margin:0 0 14px; color:var(--muted); font-size:.92rem}
+  #egg-close{margin-top:8px; font-size:.85rem; opacity:.75; background:none;
+    border:1px solid rgba(246,201,74,.25)}
+
   /* ---------- герой ---------- */
   .hero{min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:80px 20px 40px; position:relative}
   .hero h1{
@@ -142,7 +164,7 @@
     .cd-box{min-width:70px}
   }
   @media (prefers-reduced-motion: reduce){
-    .garland i,.star,.light{animation:none}
+    .garland i,.garland i.egg-flick,.star,.light{animation:none}
     .card,.chip,.btn{transition:none}
   }
 
@@ -155,6 +177,39 @@
   .personal-card h3{font-size:1.7rem; color:var(--gold); margin-bottom:10px}
   .personal-card p{color:var(--text); margin-bottom:22px}
   @media (prefers-reduced-motion: reduce){.personal-card{animation:none}}
+
+  /* ---------- тест ---------- */
+  #quiz-section, #board-section{display:none}
+  body.ny-done #quiz-section, body.ny-done #board-section{display:block}
+  .quiz-panel{max-width:560px; margin:0 auto; background:var(--panel); border:1px solid rgba(246,201,74,.25); border-radius:18px; padding:26px 24px; text-align:center}
+  .quiz-panel h3{color:var(--gold); font-size:1.2rem; margin-bottom:14px}
+  .q-progress{font-size:.9rem; color:var(--muted); margin-bottom:8px}
+  .opt{display:block; width:100%; margin:10px 0; padding:12px 16px; font:inherit; font-size:1rem;
+    color:var(--text); background:rgba(255,255,255,.07); border:1px solid rgba(234,244,255,.25);
+    border-radius:12px; cursor:pointer; text-align:left;
+    transition:transform .15s, border-color .15s, background .15s}
+  .opt:hover:not(:disabled){transform:translateY(-2px); border-color:var(--gold)}
+  .opt.correct{background:rgba(63,191,143,.25); border-color:var(--green)}
+  .opt.wrong{background:rgba(226,85,79,.2); border-color:var(--red)}
+  .opt:disabled{cursor:default; opacity:.85}
+  #quiz-name{font:inherit; font-size:1rem; padding:10px 14px; border-radius:10px;
+    border:1px solid rgba(246,201,74,.4); background:rgba(255,255,255,.08);
+    color:var(--text); max-width:260px; width:100%; margin:14px 0 18px}
+  .q-final-score{font-size:2rem; color:var(--gold); font-weight:700}
+
+  /* ---------- таблица лидеров ---------- */
+  .board-wrap{max-width:620px; margin:0 auto; background:var(--panel);
+    border:1px solid rgba(246,201,74,.25); border-radius:18px; padding:10px 8px; overflow-x:auto}
+  .board-wrap table{width:100%; border-collapse:collapse}
+  .board-wrap th, .board-wrap td{padding:10px 12px; text-align:left; font-size:1rem}
+  .board-wrap th{color:var(--gold); font-size:.85rem; text-transform:uppercase; letter-spacing:.06em;
+    border-bottom:1px solid rgba(246,201,74,.3)}
+  .board-wrap td{border-bottom:1px solid rgba(255,255,255,.08)}
+  .board-wrap tr:last-child td{border-bottom:none}
+  .board-wrap td.score{color:var(--gold); font-weight:700}
+  .board-note{text-align:center; color:var(--muted); font-size:.9rem; margin:14px auto 0; max-width:560px}
+  .board-empty{text-align:center; color:var(--muted); padding:18px}
+  .board-cap{text-align:center; color:var(--gold); font-weight:700; padding:12px 0 2px; font-size:1rem}
 </style>
 </head>
 <body>
@@ -164,10 +219,10 @@
 <main>
   <header class="hero">
     <div class="garland" aria-hidden="true">
-      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="egg-dead" id="egg-bulb" tabindex="0" aria-label="Перегоревшая лампочка"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
     </div>
     <h1>С Новым 2027 годом!</h1>
-    <p class="sub">Это маленький подарок для семьи.
+    <p class="sub">Этот сайт — маленький подарок для нашей семьи.
       Пусть в новом году у нас будет ещё больше поводов собраться за одним столом.</p>
 
     <div class="countdown" id="cd">
@@ -233,6 +288,66 @@
     <p>Долистать до самого низа до полуночи — это талант. Но секрет тут простой: сколько ни прокручивай страницу, <b>счётчик быстрее не станет</b>. Так что выдыхайте, глоток чая — и совсем скоро эта надпись исчезнет, а на месте таймера откроется ваша открытка. Терпения, это ненадолго 🍵</p>
   </section>
 
+
+  <!-- НОВОГОДНИЙ ТЕСТ (появляется после полуночи) -->
+  <section id="quiz-section">
+    <h2 class="sec-title reveal">Новогодний тест</h2>
+    <p class="sec-lead reveal" id="quiz-hello"></p>
+    <div class="quiz-panel reveal">
+      <div id="quiz-start">
+        <p id="quiz-intro" style="margin-bottom:18px"></p>
+        <div id="quiz-name-row" hidden>
+          <label for="quiz-name" style="color:var(--muted); font-size:.95rem">Напиши своё имя — оно попадёт в таблицу лидеров:</label><br>
+          <input id="quiz-name" type="text" autocomplete="name" maxlength="24">
+        </div>
+        <button class="btn" id="quiz-begin">Начать тест</button>
+      </div>
+      <div id="quiz-already" hidden>
+        <h3>Этот тест уже пройден 🎄</h3>
+        <p id="quiz-already-msg" style="margin:8px 0 0"></p>
+      </div>
+      <div id="quiz-noaccess" hidden>
+        <h3>Тест доступен только по личной ссылке 🎁</h3>
+        <p style="margin:8px 0 0">Откройте свою персональную ссылку — она вида <b>?to=имя</b> и есть у каждого участника. Без неё не откроются ни вопросы, ни таблица лидеров — каждая группа видит только свою.</p>
+      </div>
+      <div id="quiz-questions" hidden>
+        <div class="q-progress" id="q-step"></div>
+        <h3 id="q-text"></h3>
+        <div id="q-options"></div>
+      </div>
+      <div id="quiz-result" hidden>
+        <h3>Тест пройден!</h3>
+        <div class="q-final-score" id="q-final-score"></div>
+        <p id="q-final-msg" style="margin:10px 0 18px"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ТАБЛИЦЫ ЛИДЕРОВ (появляются после полуночи) -->
+  <section id="board-section">
+    <h2 class="sec-title reveal">Таблица лидеров</h2>
+    <p class="sec-lead reveal">Самые внимательные и удачливые участники праздника:</p>
+    <div class="board-wrap reveal" id="board-wrap-family">
+      <p class="board-cap">Семья и братья</p>
+      <table id="board-table-family">
+        <thead><tr><th>Место</th><th>Имя</th><th>Результат</th></tr></thead>
+        <tbody id="board-body-family"></tbody>
+      </table>
+      <p class="board-empty" id="board-empty-family" hidden>Пока никто из семьи не прошёл тест — будь первым!</p>
+    </div>
+    <p class="board-note" id="board-note-family"></p>
+    <div class="board-wrap reveal" id="board-wrap-friends">
+      <p class="board-cap">Друзья</p>
+      <table id="board-table-friends">
+        <thead><tr><th>Место</th><th>Имя</th><th>Результат</th></tr></thead>
+        <tbody id="board-body-friends"></tbody>
+      </table>
+      <p class="board-empty" id="board-empty-friends" hidden>Пока никто из друзей не прошёл тест — будь первым!</p>
+    </div>
+    <p class="board-note" id="board-note-friends"></p>
+    <p class="board-note" id="board-nolink" hidden>Таблица лидеров открывается по личной ссылке: каждая группа видит только свою таблицу.</p>
+  </section>
+
   <footer>
     Сделано с <span class="heart">♥</span> для самой лучшей семьи · декабрь 2026
   </footer>
@@ -249,6 +364,18 @@
   </div>
 </div>
 
+<div id="egg-overlay" role="dialog" aria-modal="true" aria-labelledby="egg-title">
+  <div class="personal-card">
+    <div class="p-emoji">🔍</div>
+    <h3 id="egg-title">Пасхалка: проверка на внимательность</h3>
+    <p>Лампочка погасла не просто так… Ты её нашёл — а теперь проверим, насколько внимательны твои глаза. <b>Сколько всего лампочек</b> висит в этой гирлянде?</p>
+    <input id="egg-input" type="text" inputmode="numeric" maxlength="3" placeholder="?" autocomplete="off">
+    <p id="egg-hint"></p>
+    <button class="btn" id="egg-try">Ответить</button>
+    <button class="btn" id="egg-close">Потом</button>
+  </div>
+</div>
+
 <script>
 (function(){
   'use strict';
@@ -256,18 +383,28 @@
 
   /* --- личное поздравление после отсчёта --- */
   var greetings = {
-    'мама':    { name: 'С Новым годом, мама!',    text: 'Спасибо за заботу, тепло и вкусный ужин в любой день. Пусть в новом году у тебя будет больше поводов улыбаться и меньше поводов уставать.', emoji: '🌸' },
-    'папа':    { name: 'С Новым годом, папа!',    text: 'Пусть 2027-й станет годом, когда всё задуманное получается с первого раза. Здоровья, сил и уверенности — ты наша опора.', emoji: '⭐' },
-    'макар':   { name: 'С Новым годом, Макар!',    text: 'Пусть новый год принесёт тебе как можно больше побед — и в играх, и в жизни. Мы с тобой отличная команда!', emoji: '🎮' },
+    'мама':    { name: 'С Новым годом, Мама!',    text: 'Спасибо за заботу, тепло и вкусный ужин в любой день. Пусть в новом году у тебя будет больше поводов улыбаться и меньше поводов уставать.', emoji: '🌸' },
+    'папа':    { name: 'С Новым годом, Папа!',    text: 'Пусть 2027-й станет годом, когда всё задуманное получается с первого раза. Здоровья, сил и уверенности — ты наша опора.', emoji: '⭐' },
+    'макар':   { name: 'С Новым годом, Макар!',    text: 'Пусть новый год принесёт тебе как можно больше побед — и в играх, и в жизни. Мы - команда!', emoji: '🎮' },
     'ваня':    { name: 'С Новым годом, Ваня!',    text: 'Здоровья, сил и смелости на весь год! Пусть всё, что задумал, сбудется — а мы всегда рядом, если что.', emoji: '🚀' },
     'сережа':  { name: 'С Новым годом, Серёжа!',    text: 'Пусть 2027-й будет полным приключений: новые друзья, яркие идеи и куча поводов для смеха.', emoji: '⚡' },
     'федя':    { name: 'С Новым годом, Федя!',    text: 'Расти большим, не скучай и знай: есть брат — значит есть лучший друг. С Новым годом!', emoji: '🔥' },
     'бабушка': { name: 'С Новым годом, бабушка!', text: 'Пусть каждый день приносит что-то радостное, а здоровье будет крепким. Мы очень тебя любим — и это не только в Новый год!', emoji: '🌷' },
-    'дедушка': { name: 'С Новым годом, дедушка!', text: 'Мира, добра и бодрости на весь год! И побольше интересных историй — мы всегда готовы слушать.', emoji: '🌲' }
+    'дедушка': { name: 'С Новым годом, дедушка!', text: 'Мира, добра и бодрости на весь год! И побольше интересных историй — мы всегда готовы слушать.', emoji: '🌲' },
+    'аленка':  { name: 'С Новым годом, Алёнка!',   text: 'Пусть 2027-й будет мягким и добрым к тебе: тёплые вечера, верные друзья и мечты, которые сбываются одна за другой. Ты замечательная — знай это в новом году.', emoji: '✨' },
+    'фою':     { name: 'С Новым годом, Темка!',      text: 'Пусть новый год принесёт море смеха, свежих идей и приключений, о которых будешь рассказывать с улыбкой. Рады, что ты с нами!', emoji: '🌟' },
+    'егор':    { name: 'С Новым годом, Егор!',     text: 'Пусть 2027-й будет годом твоих побед: бодрости, удачи в играх и делах и поводов гордиться собой. Отличного тебе года!', emoji: '🎯' },
+    'никита':  { name: 'С Новым годом, Никита!',   text: 'С Новым годом! Энергии, смелости и интересных планов на весь год. Пусть всё задуманное получается легко — а рядом всегда будут те, кто поддержит.', emoji: '🚀' },
+    'маша':    { name: 'С Новым годом, Маша!',     text: 'Пусть 2027-й будет для тебя годом улыбок: тёплые встречи, вкусные праздники и маленькие чудеса в самый неожиданный момент. Как бы я не скучал, я ни за что не захочу портить тебе жизнь своими сообщениями. Надеюсь ты будешь спокойна и счастлива в Новом году)', emoji: '🎈' }
   };
   var aliases = { 'мама':'мама', 'маме':'мама', 'папа':'папа', 'папе':'папа',
     'макар':'макар', 'макару':'макар', 'ваня':'ваня', 'вани':'ваня', 'ваню':'ваня', 'сережа':'сережа', 'серёжа':'сережа', 'сереже':'сережа', 'федя':'федя', 'феде':'федя', 'брат':'макар', 'братик':'макар',
-    'бабушка':'бабушка', 'бабушке':'бабушка', 'дедушка':'дедушка', 'дедушке':'дедушка' };
+    'бабушка':'бабушка', 'бабушке':'бабушка', 'дедушка':'дедушка', 'дедушке':'дедушка',
+    'аленка':'аленка', 'алёнка':'аленка', 'аленке':'аленка', 'алёнке':'аленка', 'аленку':'аленка', 'алёнку':'аленка',
+    'фою':'фою', 'фое':'фою', 'фою':'фою', 'фои':'фою', 'фой':'фою', 'фойе':'фою',
+    'егор':'егор', 'егора':'егор', 'егору':'егор',
+    'никита':'никита', 'никите':'никита', 'никиту':'никита',
+    'маша':'маша', 'маши':'маша', 'маше':'маша', 'машу':'маша' };
   
   var who = (new URLSearchParams(location.search).get('to') || '').toLowerCase().trim();
   var greeting = aliases[who] ? greetings[aliases[who]] : null;
@@ -303,7 +440,10 @@
      и она появится сама, ничего больше править не нужно.
      ========================================================== */
   var easterEggs = [
-    { clicks: 5, type: 'greeting' }
+    { clicks: 15, type: 'text',
+      emoji: '🥚',
+      title: 'Пасхалка: донажимался',
+      text: 'Человек снизу устал поджигать эти салюты, а ты красава, не зря же я это делал.' }
   ];
 
   /* --- обратный отсчёт до Нового года --- */
@@ -433,6 +573,381 @@
       io.observe(el);
     });
   }
+
+  /* ==========================================================
+     НОВОГОДНИЙ ТЕСТ + ТАБЛИЦА ЛИДЕРОВ
+
+     ВОПРОСЫ ТЕСТА — меняйте здесь. В каждом вопросе:
+       q  — текст вопроса,
+       o  — варианты ответов (по порядку),
+       a  — номер правильного варианта (счёт с 0).
+     Добавляйте и удаляйте вопросы свободно — всё остальное
+     подстроится само.
+
+     GOOGLE ТАБЛИЦА: веб-приложение уже подключено — ссылка
+     записана в переменную SCRIPT_URL ниже. Если опубликуете новую
+     версию скрипта, просто обновите ссылку.
+     ========================================================== */
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwmkGb5lZwDpBJYdz-PTH8CqkWF-B2jjqNZUxWgM-8IRNRuD25cPmzdmB1AcQGwrdxx8g/exec';
+
+  /* имя из ссылки ?to= (сохраняем оригинальное написание) */
+  var whoRaw = (new URLSearchParams(location.search).get('to') || '').trim();
+  var whoKey = whoRaw.toLowerCase().trim();
+
+  var QUIZ = [
+    { q: 'Какой год наступает после полуночи 31 декабря 2026-го?', o: ['2025-й', '2026-й', '2027-й', '2127-й'], a: 2 },
+    { q: 'Сколько раз бьют куранты на Спасской башне в новогоднюю полночь?', o: ['6', '10', '12', '20'], a: 2 },
+    { q: 'Какой салат стал главным символом новогоднего стола?', o: ['«Греческий»', '«Оливье»', '«Цезарь»', '«Мимоза»'], a: 1 },
+    { q: 'Что обычно крепят на самую верхушку ёлки?', o: ['Звезду', 'Колокольчик', 'Флажок', 'Шарик'], a: 0 },
+    { q: 'В каком месяце празднуют Старый Новый год?', o: ['Декабрь', 'Январь', 'Февраль', 'Май'], a: 1 }
+  ];
+
+  /* --- имя участника из ссылки ?to= --- */
+  /* --- группа участника: у семьи и братьев одна таблица, у друзей другая --- */
+  var GROUP_OF = {
+    'мама':'family', 'папа':'family', 'макар':'family', 'ваня':'family', 'сережа':'family', 'федя':'family',
+    'бабушка':'family', 'дедушка':'family', 'аленка':'friends', 'егор':'friends', 'никита':'friends',
+    'фою':'friends', 'маша':'friends'
+  };
+  var participantName = null;
+  var participantGroup = 'friends';
+  if (whoRaw) {
+    var key = whoKey;
+    if (aliases[key]) key = aliases[key];
+    participantName = key.charAt(0).toUpperCase() + key.slice(1);
+    participantGroup = GROUP_OF[key] || 'friends';
+  }
+
+  /* --- каждая группа видит только свою таблицу лидеров --- */
+  function applyBoardVisibility(){
+    var known = !!participantName && (participantGroup === 'family' || participantGroup === 'friends');
+    var wf = document.getElementById('board-wrap-family');
+    var wd = document.getElementById('board-wrap-friends');
+    var nf = document.getElementById('board-note-family');
+    var nd = document.getElementById('board-note-friends');
+    var nl = document.getElementById('board-nolink');
+    if (wf) wf.style.display = (known && participantGroup === 'family') ? '' : 'none';
+    if (wd) wd.style.display = (known && participantGroup === 'friends') ? '' : 'none';
+    if (nf) nf.style.display = (known && participantGroup === 'family') ? '' : 'none';
+    if (nd) nd.style.display = (known && participantGroup === 'friends') ? '' : 'none';
+    if (nl) nl.hidden = known;
+  }
+  applyBoardVisibility();
+
+  var quizSection = document.getElementById('quiz-section');
+  var helloEl = document.getElementById('quiz-hello');
+  var introEl = document.getElementById('quiz-intro');
+  var nameRow = document.getElementById('quiz-name-row');
+  var nameInput = document.getElementById('quiz-name');
+  var startWrap = document.getElementById('quiz-start');
+  var qWrap = document.getElementById('quiz-questions');
+  var resWrap = document.getElementById('quiz-result');
+  var qStepEl = document.getElementById('q-step');
+  var qTextEl = document.getElementById('q-text');
+  var qOptsEl = document.getElementById('q-options');
+  var qFinalScore = document.getElementById('q-final-score');
+  var qFinalMsg = document.getElementById('q-final-msg');
+
+  /* --- появление теста после поздравления --- */
+  var quizRevealed = false;
+  function revealQuiz(){
+    if (quizRevealed) return;
+    quizRevealed = true;
+    if (participantName){
+      helloEl.innerHTML = '';
+      var b = document.createElement('b'); b.textContent = participantName;
+      helloEl.appendChild(document.createTextNode('Играет: '));
+      helloEl.appendChild(b);
+      helloEl.appendChild(document.createTextNode('. Отвечай на вопросы и попади в таблицу лидеров!'));
+      introEl.textContent = QUIZ.length + ' вопроса о Новом годе. За каждый правильный ответ — 1 балл.';
+    } else {
+      /* без личной ссылки ?to= доступ к тесту закрыт */
+      startWrap.hidden = true;
+      var nEl = document.getElementById('quiz-noaccess');
+      if (nEl) nEl.hidden = false;
+    }
+    document.body.classList.add('ny-done');
+    loadBoard();
+    if (participantName) gateCheck(participantName);
+  }
+  var doneWatcher = setInterval(function(){
+    if (hero.classList.contains('done')){
+      clearInterval(doneWatcher);
+      if (!greeting) revealQuiz();
+    }
+  }, 500);
+  document.getElementById('personal-close').addEventListener('click', function(){
+    if (hero.classList.contains('done')) revealQuiz();
+  });
+
+  /* --- запрет повторного прохождения --- */
+  var LOCK_KEY = 'ny27passed';
+  function showAlready(){
+    startWrap.hidden = true;
+    resWrap.hidden = true;
+    qWrap.hidden = true;
+    var aEl = document.getElementById('quiz-already');
+    document.getElementById('quiz-already-msg').textContent =
+      'Участник «' + participantName + '» уже прошёл этот тест — по одному разу на человека. Результат уже в таблице лидеров ниже.';
+    aEl.hidden = false;
+  }
+  function gateCheck(name){
+    var l = '';
+    try { l = (localStorage.getItem(LOCK_KEY) || '').trim().toLowerCase(); } catch (e) {}
+    if (l && l === name.toLowerCase()){ showAlready(); return; }
+    if (SCRIPT_URL.indexOf('http') !== 0) return;
+    fetch(SCRIPT_URL + '?action=check&name=' + encodeURIComponent(name) + '&t=' + Date.now(), { cache: 'no-store' })
+      .then(function(r){ return r.json(); })
+      .then(function(d){ if (d && d.passed) showAlready(); })
+      .catch(function(){ /* нет связи — не наказываем */ });
+  }
+
+  /* --- ход теста --- */
+  var qState = null;
+  function startQuiz(){
+    var name = participantName;
+    if (!name){
+      var v = nameInput.value.trim();
+      if (!v){ nameInput.style.borderColor = 'var(--red)'; nameInput.focus(); return; }
+      name = v.charAt(0).toUpperCase() + v.slice(1);
+    }
+    participantName = name;
+    var l = '';
+    try { l = (localStorage.getItem(LOCK_KEY) || '').trim().toLowerCase(); } catch (e) {}
+    if (l && l === name.toLowerCase()){ showAlready(); return; }
+    if (SCRIPT_URL.indexOf('http') === 0){
+      var btn = document.getElementById('quiz-begin');
+      btn.disabled = true;
+      fetch(SCRIPT_URL + '?action=check&name=' + encodeURIComponent(name) + '&t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          btn.disabled = false;
+          if (d && d.passed) { showAlready(); return; }
+          beginPlay();
+        })
+        .catch(function(){ btn.disabled = false; beginPlay(); });
+    } else beginPlay();
+  }
+  function beginPlay(){
+    qState = { i: 0, score: 0 };
+    startWrap.hidden = true;
+    resWrap.hidden = true;
+    qWrap.hidden = false;
+    showQuestion();
+  }
+  function showQuestion(){
+    var item = QUIZ[qState.i];
+    qStepEl.textContent = 'Вопрос ' + (qState.i + 1) + ' из ' + QUIZ.length + ' · баллов: ' + qState.score;
+    qTextEl.textContent = item.q;
+    qOptsEl.innerHTML = '';
+    item.o.forEach(function(text, idx){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt';
+      btn.textContent = text;
+      btn.addEventListener('click', function(){ choose(idx, btn); });
+      qOptsEl.appendChild(btn);
+    });
+  }
+  function choose(idx, btn){
+    var item = QUIZ[qState.i];
+    var buttons = qOptsEl.querySelectorAll('.opt');
+    for (var i = 0; i < buttons.length; i++) buttons[i].disabled = true;
+    var ok = (idx === item.a);
+    if (ok) qState.score++;
+    if (buttons[item.a]) buttons[item.a].classList.add('correct');
+    if (!ok && btn) btn.classList.add('wrong');
+    setTimeout(function(){
+      qState.i++;
+      if (qState.i < QUIZ.length) showQuestion();
+      else finishQuiz();
+    }, 700);
+  }
+  function finishQuiz(){
+    qWrap.hidden = true;
+    qFinalScore.textContent = qState.score + ' из ' + QUIZ.length;
+    if (qState.score === QUIZ.length) qFinalMsg.textContent = 'Идеально! ' + participantName + ', ты знаток Нового года.';
+    else if (qState.score >= Math.ceil(QUIZ.length / 2)) qFinalMsg.textContent = participantName + ', отличный результат!';
+    else qFinalMsg.textContent = participantName + ', главное — участие. С Новым годом!';
+    resWrap.hidden = false;
+    sendResult();
+  }
+  document.getElementById('quiz-begin').addEventListener('click', startQuiz);
+  nameInput.addEventListener('input', function(){ nameInput.style.borderColor = ''; });
+
+  /* --- таблицы лидеров: семья и друзья --- */
+  var BOARDS = {
+    family:  { body: 'board-body-family',  empty: 'board-empty-family',  note: 'board-note-family' },
+    friends: { body: 'board-body-friends', empty: 'board-empty-friends', note: 'board-note-friends' }
+  };
+  var boardSent = false;
+  function setNote(group, text){
+    var el = document.getElementById(BOARDS[group].note);
+    if (el) el.textContent = text;
+  }
+  function normalize(rows){
+    var best = {};
+    rows.forEach(function(r){
+      if (!r || !r.name) return;
+      var n = String(r.name), s = Number(r.score) || 0;
+      if (!best[n] || s > best[n]) best[n] = s;
+    });
+    var list = Object.keys(best).map(function(n){ return { name: n, score: best[n] }; });
+    list.sort(function(a, b){ return b.score - a.score || a.name.localeCompare(b.name); });
+    return list.slice(0, 10);
+  }
+  function renderBoard(group, rows){
+    var boardBody = document.getElementById(BOARDS[group].body);
+    var boardEmpty = document.getElementById(BOARDS[group].empty);
+    if (!boardBody) return;
+    boardBody.innerHTML = '';
+    var medals = ['🥇', '🥈', '🥉'];
+    if (!rows.length){ if (boardEmpty) boardEmpty.hidden = false; return; }
+    if (boardEmpty) boardEmpty.hidden = true;
+    rows.forEach(function(r, i){
+      var tr = document.createElement('tr');
+      var place = document.createElement('td');
+      place.textContent = (i < 3 ? medals[i] : '') + (i + 1);
+      var nameTd = document.createElement('td');
+      nameTd.textContent = r.name;
+      var scoreTd = document.createElement('td');
+      scoreTd.className = 'score';
+      scoreTd.textContent = r.score + ' из ' + QUIZ.length;
+      tr.appendChild(place); tr.appendChild(nameTd); tr.appendChild(scoreTd);
+      boardBody.appendChild(tr);
+    });
+  }
+  function myGroupOnly(){ return !!participantName && (participantGroup === 'family' || participantGroup === 'friends'); }
+  function renderMine(kind, rows){
+    if (!myGroupOnly() || participantGroup !== kind) return;
+    renderBoard(kind, normalize(rows));
+  }
+  function noteMine(kind, text){
+    if (!myGroupOnly() || participantGroup !== kind) return;
+    setNote(kind, text);
+  }
+  function loadBoard(){
+    if (!myGroupOnly()) return; /* без личной ссылки таблиц не показываем вовсе */
+    if (SCRIPT_URL.indexOf('http') === 0){
+      fetch(SCRIPT_URL + '?action=board&t=' + Date.now(), { cache: 'no-store' })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          renderMine('family', d.family || []);
+          renderMine('friends', d.friends || []);
+        })
+        .catch(function(){
+          renderMine('family', []); renderMine('friends', []);
+          noteMine('family', 'Не удалось загрузить таблицу — проверьте ссылку на веб-приложение.');
+          noteMine('friends', 'Не удалось загрузить таблицу — проверьте ссылку на веб-приложение.');
+        });
+    } else {
+      var rows = [];
+      try { rows = JSON.parse(localStorage.getItem('ny27board') || '[]'); } catch (e) {}
+      var demoNote = 'Демо-режим: результаты хранятся только в этом браузере. Подключите Google-таблицу (см. SCRIPT_URL в коде).';
+      if (participantGroup === 'family'){ renderBoard('family', normalize(rows.filter(function(r){ return r && r.group !== 'friends'; }))); setNote('family', demoNote); }
+      if (participantGroup === 'friends'){ renderBoard('friends', normalize(rows.filter(function(r){ return r && r.group === 'friends'; }))); setNote('friends', demoNote); }
+    }
+  }
+  function sendResult(){
+    if (boardSent) return;
+    boardSent = true;
+    try { localStorage.setItem(LOCK_KEY, participantName.toLowerCase()); } catch (e) {}
+    var payload = { name: participantName, score: qState.score, total: QUIZ.length, group: participantGroup };
+    if (SCRIPT_URL.indexOf('http') === 0){
+      fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload) })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          if (d && d.ok) setNote(participantGroup, 'Результат записан — он уже в таблице лидеров!');
+          else if (d && d.error === 'already') setNote(participantGroup, 'Результат не записан повторно: участник «' + participantName + '» уже проходил тест.');
+          else setNote(participantGroup, 'Результат отправлен.');
+          setTimeout(loadBoard, 1500);
+        })
+        .catch(function(){
+          setNote(participantGroup, 'Результат отправлен — появится в таблице через несколько секунд.');
+          setTimeout(loadBoard, 2500);
+        });
+    } else {
+      var rows = [];
+      try { rows = JSON.parse(localStorage.getItem('ny27board') || '[]'); } catch (e) {}
+      rows = rows.filter(function(r){ return !r || String(r.name).toLowerCase() !== participantName.toLowerCase(); });
+      rows.push(payload);
+      try { localStorage.setItem('ny27board', JSON.stringify(rows)); } catch (e) {}
+      loadBoard();
+    }
+  }
+
+  /* ==========================================================
+     ПАСХАЛКА: ПЕРЕГОРЕВШАЯ ЛАМПОЧКА — менять только в этом блоке
+     Одна лампочка в гирлянде наверху не горит. Она же — кнопка:
+     клик открывает окно-проверку на внимательность (сколько
+     лампочек в гирлянде). Верный ответ — лампочка загорается.
+     Состояние сохраняется в localStorage: после победы лампочка
+     светится при каждом визите этого гостя.
+     ========================================================== */
+  var eggBulb = document.getElementById('egg-bulb');
+  var eggOverlay = document.getElementById('egg-overlay');
+  var eggInput = document.getElementById('egg-input');
+  var eggHint = document.getElementById('egg-hint');
+  var eggTries = 0;
+  var EGG_ANSWER = 16;
+  function eggSolved(){ return false; }
+  try { eggSolved = function(){ return localStorage.getItem('ny27_egg_bulb') === 'ok'; }; } catch (e) {}
+  function eggRefresh(){
+    var ok = false; try { ok = eggSolved(); } catch (e) {}
+    eggBulb.classList.toggle('egg-dead', !ok);
+    eggBulb.classList.toggle('egg-lit', ok);
+  }
+  function eggOpen(){
+    var ok = false; try { ok = eggSolved(); } catch (e) {}
+    if (ok) return;
+    eggBulb.classList.remove('egg-flick'); void eggBulb.offsetWidth; eggBulb.classList.add('egg-flick');
+    eggOverlay.classList.add('show');
+    setTimeout(function(){ try { eggInput.focus(); } catch (err) {} }, 60);
+  }
+  function eggClose(){ eggOverlay.classList.remove('show'); }
+  eggBulb.addEventListener('click', eggOpen);
+  eggBulb.addEventListener('keydown', function(e){
+    if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); eggOpen(); }
+  });
+  eggBulb.addEventListener('animationend', function(){ eggBulb.classList.remove('egg-flick'); });
+  document.getElementById('egg-close').addEventListener('click', eggClose);
+  eggOverlay.addEventListener('click', function(e){ if (e.target === eggOverlay) eggClose(); });
+  function eggWin(){
+    try { localStorage.setItem('ny27_egg_bulb', 'ok'); } catch (err) {}
+    eggRefresh();
+    eggClose();
+    for (var i = 0; i < 4; i++){
+      (function(k){
+        setTimeout(function(){
+          burst(fx.width * (0.2 + Math.random() * 0.6), fx.height * (0.15 + Math.random() * 0.4));
+        }, k * 300);
+      })(i);
+    }
+    startFx();
+    setTimeout(function(){
+      showCard('💡', 'Ты глазаст! Лампочка снова горит',
+        'Ты не просто заметил погасшую лампочку — ты заставил её светиться. Это была проверка на внимательность, и ты её прошёл. Пусть в 2027-м ты так же чутко замечаешь важное: моменты, людей и маленькие чудеса.');
+    }, 900);
+  }
+  function eggTry(){
+    var v = parseInt(String(eggInput.value).replace(/\D/g, ''), 10);
+    if (isNaN(v)){
+      eggHint.textContent = 'Введите число — и без подглядываний!';
+      return;
+    }
+    if (v === EGG_ANSWER){ eggWin(); return; }
+    eggTries++;
+    eggHint.textContent = [
+      'Мимо! Окно можно закрыть и спокойно всё пересчитать. Подсказка: лампочек больше пяти 🙂',
+      'Не то. Ещё подсказка: их больше десяти.',
+      'Считай по одной, слева направо, — их не так много.',
+      'Так, ладно, совсем честная подсказка: их ровно ' + EGG_ANSWER + '. Вводи смелее!'
+    ][Math.min(eggTries - 1, 3)];
+    eggInput.value = '';
+  }
+  document.getElementById('egg-try').addEventListener('click', eggTry);
+  eggInput.addEventListener('keydown', function(e){ if (e.key === 'Enter') eggTry(); });
+  eggRefresh();
 })();
 </script>
 </body>
