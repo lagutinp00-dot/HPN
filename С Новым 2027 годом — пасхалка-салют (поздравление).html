@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>С Новым 2027 годом!</title>
+<style>
+  :root{
+    --bg1:#070f2b; --bg2:#10254e;
+    --gold:#f6c94a; --red:#e2554f; --green:#3fbf8f; --blue:#9fd8ff;
+    --text:#eaf4ff; --muted:#b9c8e4;
+    --panel:rgba(255,255,255,.06);
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:"PT Sans", Arial, sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1px 1px at 12% 22%, rgba(255,255,255,.8) 50%, transparent 51%),
+      radial-gradient(1px 1px at 32% 8%,  rgba(255,255,255,.6) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 58% 15%, rgba(255,255,255,.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 76% 30%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 88% 10%, rgba(255,255,255,.6) 50%, transparent 51%),
+      radial-gradient(1px 1px at 45% 40%, rgba(255,255,255,.5) 50%, transparent 51%),
+      linear-gradient(180deg, var(--bg1), var(--bg2) 60%, #0a1836);
+    background-attachment:fixed;
+    min-height:100vh;
+    line-height:1.55;
+  }
+  #snow,#fx{position:fixed; inset:0; width:100%; height:100%; pointer-events:none}
+  #snow{z-index:0}
+  #fx{z-index:50}
+  main{position:relative; z-index:1}
+  a{color:var(--gold)}
+  button:focus-visible, .card:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+
+  /* ---------- гирлянда ---------- */
+  .garland{position:absolute; top:0; left:0; right:0; display:flex; justify-content:center; gap:26px; padding-top:10px; pointer-events:none}
+  .garland i{width:10px; height:16px; border-radius:50% 50% 62% 62%; animation:blink 2.1s infinite}
+  .garland i:nth-child(4n+1){background:#e2554f; box-shadow:0 0 12px #e2554f}
+  .garland i:nth-child(4n+2){background:#f6c94a; box-shadow:0 0 12px #f6c94a; animation-delay:.4s}
+  .garland i:nth-child(4n+3){background:#9fd8ff; box-shadow:0 0 12px #9fd8ff; animation-delay:.9s}
+  .garland i:nth-child(4n+4){background:#3fbf8f; box-shadow:0 0 12px #3fbf8f; animation-delay:1.3s}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+  /* ---------- герой ---------- */
+  .hero{min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:80px 20px 40px; position:relative}
+  .hero h1{
+    font-size:clamp(2.4rem, 7vw, 4.6rem);
+    color:var(--gold);
+    text-shadow:0 0 24px rgba(246,201,74,.35);
+    letter-spacing:.02em;
+    margin-bottom:14px;
+  }
+  .hero .sub{max-width:560px; color:var(--muted); font-size:1.1rem; margin-bottom:36px}
+  .countdown{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:36px}
+  .cd-box{
+    min-width:86px; padding:14px 10px; border-radius:14px;
+    background:var(--panel); border:1px solid rgba(246,201,74,.35);
+    backdrop-filter:blur(4px);
+  }
+  .cd-box b{display:block; font-size:2.2rem; color:var(--gold); font-variant-numeric:tabular-nums}
+  .cd-box span{font-size:.8rem; color:var(--muted); letter-spacing:.08em; text-transform:uppercase}
+  .cd-caption{font-size:.9rem; color:var(--muted); margin-top:-22px; margin-bottom:36px}
+  .newyear-msg{display:none; font-size:1.6rem; color:var(--gold); margin-bottom:36px}
+  .done .countdown, .done .cd-caption{display:none}
+  .done .newyear-msg{display:block}
+
+  .btn{
+    font:inherit; font-weight:700; font-size:1.05rem;
+    color:#0a1836; background:linear-gradient(180deg,#ffe29a,var(--gold));
+    border:none; border-radius:999px; padding:14px 30px; cursor:pointer;
+    box-shadow:0 6px 24px rgba(246,201,74,.35);
+    transition:transform .2s, box-shadow .2s;
+    display:inline-flex; align-items:center; gap:10px;
+  }
+  .btn:hover{transform:translateY(-2px); box-shadow:0 10px 30px rgba(246,201,74,.5)}
+  .btn:active{transform:translateY(1px)}
+  .btn svg{width:20px; height:20px}
+
+  /* ---------- ёлка ---------- */
+  .tree-section{display:flex; justify-content:center; padding:20px 20px 10px}
+  .tree-wrap{width:min(320px,80vw)}
+  .tree-wrap svg{width:100%; height:auto; display:block}
+  .star{animation:starGlow 2.4s infinite}
+  @keyframes starGlow{0%,100%{opacity:1}50%{opacity:.55}}
+  .light{animation:lightBlink 2.6s infinite}
+  @keyframes lightBlink{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* ---------- секции ---------- */
+  section{max-width:980px; margin:0 auto; padding:70px 20px 20px}
+  .sec-title{font-size:clamp(1.6rem,4vw,2.2rem); color:var(--gold); text-align:center; margin-bottom:10px}
+  .sec-lead{text-align:center; color:var(--muted); max-width:600px; margin:0 auto 36px}
+
+  /* ---------- карточки ---------- */
+  .cards{display:grid; grid-template-columns:repeat(2,1fr); gap:20px}
+  .card{
+    background:var(--panel); border:1px solid rgba(246,201,74,.22);
+    border-radius:18px; padding:26px 24px;
+    transition:transform .25s, border-color .25s, background .25s;
+  }
+  .card:hover{transform:translateY(-4px); border-color:rgba(246,201,74,.6); background:rgba(255,255,255,.09)}
+  .card .head{display:flex; align-items:center; gap:12px; margin-bottom:12px}
+  .card .icon{width:38px; height:38px; flex:none; border-radius:50%; background:rgba(246,201,74,.12); display:flex; align-items:center; justify-content:center}
+  .card .icon svg{width:20px; height:20px}
+  .card h3{font-size:1.15rem; color:var(--gold)}
+  .card p{color:var(--text)}
+
+  /* ---------- пожелания ---------- */
+  .chips{display:flex; flex-wrap:wrap; gap:12px; justify-content:center}
+  .chip{
+    padding:10px 18px; border-radius:999px; font-size:1rem;
+    background:rgba(255,255,255,.07); border:1px solid rgba(234,244,255,.25);
+    color:var(--text); transition:transform .2s, border-color .2s;
+  }
+  .chip:hover{transform:translateY(-3px); border-color:var(--gold)}
+
+  .reveal-init{opacity:0; transform:translateY(26px); transition:opacity .7s, transform .7s}
+  .reveal-init.in{opacity:1; transform:none}
+
+  /* ---------- пасхалка для нетерпеливых ---------- */
+  .impatient{
+    display:none;
+    max-width:640px; margin:0 auto 34px;
+    background:var(--panel); border:1px dashed rgba(246,201,74,.5);
+    border-radius:18px; padding:24px 26px; text-align:center; color:var(--muted);
+  }
+  .impatient .e-emoji{font-size:2.2rem; display:block; margin-bottom:10px}
+  .impatient .e-title{font-weight:700; color:var(--gold); margin-bottom:8px; font-size:1.1rem}
+  .impatient p{margin:0; line-height:1.55}
+  .impatient b{color:var(--text)}
+
+  footer{
+    text-align:center; padding:60px 20px 40px; color:var(--muted); font-size:.95rem;
+    position:relative; z-index:1;
+  }
+  footer .heart{color:var(--red)}
+
+  @media (max-width:640px){
+    .cards{grid-template-columns:1fr}
+    .cd-box{min-width:70px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .garland i,.star,.light{animation:none}
+    .card,.chip,.btn{transition:none}
+  }
+
+  /* ---------- личное поздравление ---------- */
+  #personal-overlay{position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; background:rgba(4,10,26,.72); backdrop-filter:blur(3px); padding:20px}
+  #personal-overlay.show{display:flex}
+  .personal-card{max-width:560px; width:100%; text-align:center; background:linear-gradient(180deg,#10254e,#0a1836); border:1px solid rgba(246,201,74,.45); border-radius:22px; padding:34px 28px; box-shadow:0 20px 60px rgba(0,0,0,.5); animation:pop .45s ease}
+  @keyframes pop{from{opacity:0; transform:translateY(18px) scale(.96)} to{opacity:1; transform:none}}
+  .personal-card .p-emoji{font-size:2.6rem; margin-bottom:8px}
+  .personal-card h3{font-size:1.7rem; color:var(--gold); margin-bottom:10px}
+  .personal-card p{color:var(--text); margin-bottom:22px}
+  @media (prefers-reduced-motion: reduce){.personal-card{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<canvas id="fx"></canvas>
+
+<main>
+  <header class="hero">
+    <div class="garland" aria-hidden="true">
+      <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    </div>
+    <h1>С Новым 2027 годом!</h1>
+    <p class="sub">Этот сайт — маленький подарок для нашей семьи.
+      Пусть в новом году у нас будет ещё больше поводов собраться за одним столом.</p>
+
+    <div class="countdown" id="cd">
+      <div class="cd-box"><b id="cd-d">--</b><span>дней</span></div>
+      <div class="cd-box"><b id="cd-h">--</b><span>часов</span></div>
+      <div class="cd-box"><b id="cd-m">--</b><span>минут</span></div>
+      <div class="cd-box"><b id="cd-s">--</b><span>секунд</span></div>
+    </div>
+    <p class="cd-caption">осталось до полуночи 31 декабря</p>
+    <p class="newyear-msg">Оно наступило — с Новым годом!</p>
+
+    <button class="btn" id="fireworks-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#0a1836" stroke-width="2" stroke-linecap="round">
+        <path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>
+        <circle cx="12" cy="12" r="1.6" fill="#0a1836" stroke="none"/>
+      </svg>
+      Запустить салют
+    </button>
+  </header>
+
+  <div class="tree-section">
+    <div class="tree-wrap">
+      <svg viewBox="0 0 200 260" role="img" aria-label="Новогодняя ёлка">
+        <ellipse cx="100" cy="248" rx="70" ry="8" fill="rgba(255,255,255,.55)"/>
+        <rect x="90" y="212" width="20" height="34" rx="4" fill="#7a4a2b"/>
+        <polygon points="100,20 152,110 48,110" fill="#1f7a4d"/>
+        <polygon points="100,72 164,168 36,168" fill="#2a9362"/>
+        <polygon points="100,120 178,224 22,224" fill="#35a874"/>
+        <polygon points="100,8 105,20 118,21 108,29 112,42 100,34 88,42 92,29 82,21 95,20" fill="#f6c94a" class="star"/>
+        <circle cx="100" cy="66" r="5" fill="#e2554f" class="light"/>
+        <circle cx="82" cy="96" r="5" fill="#f6c94a" class="light" style="animation-delay:.5s"/>
+        <circle cx="118" cy="96" r="5" fill="#9fd8ff" class="light" style="animation-delay:1s"/>
+        <circle cx="70" cy="146" r="5" fill="#9fd8ff" class="light" style="animation-delay:1.4s"/>
+        <circle cx="100" cy="140" r="5" fill="#f6c94a" class="light" style="animation-delay:.8s"/>
+        <circle cx="130" cy="146" r="5" fill="#e2554f" class="light" style="animation-delay:.2s"/>
+        <circle cx="58" cy="200" r="5" fill="#f6c94a" class="light" style="animation-delay:1.8s"/>
+        <circle cx="88" cy="192" r="5" fill="#e2554f" class="light" style="animation-delay:1.1s"/>
+        <circle cx="116" cy="196" r="5" fill="#3fbf8f" class="light" style="animation-delay:.6s"/>
+        <circle cx="142" cy="202" r="5" fill="#9fd8ff" class="light" style="animation-delay:1.6s"/>
+      </svg>
+    </div>
+  </div>
+
+  
+
+  <section>
+    <h2 class="sec-title reveal">Пожелаем друг другу</h2>
+    <p class="sec-lead reveal">Собрали всё самое важное в одну ёлочную гирлянду пожеланий:</p>
+    <div class="chips reveal">
+      <span class="chip">здоровья</span>
+      <span class="chip">счастья</span>
+      <span class="chip">осуществлённых планов</span>
+      <span class="chip">тёплых вечеров вместе</span>
+      <span class="chip">вкусного чая</span>
+      <span class="chip">и новых приключений</span>
+    </div>
+  </section>
+
+  <!-- Пасхалка для нетерпеливых (видна только до полуночи) -->
+  <section id="impatient" class="impatient reveal" aria-live="polite">
+    <span class="e-emoji">🕵️</span>
+    <div class="e-title">Пасхалка: проверка на терпение</div>
+    <p>Долистать до самого низа до полуночи — это талант. Но секрет тут простой: сколько ни прокручивай страницу, <b>счётчик быстрее не станет</b>. Так что выдыхайте, глоток чая — и совсем скоро эта надпись исчезнет, а на месте таймера откроется ваша открытка. Терпения, это ненадолго 🍵</p>
+  </section>
+
+  <footer>
+    Сделано с <span class="heart">♥</span> для самой лучшей семьи · декабрь 2026
+  </footer>
+</main>
+
+
+<!-- Личное поздравление (открывается после отсчёта) -->
+<div id="personal-overlay" role="dialog" aria-modal="true" aria-labelledby="personal-title">
+  <div class="personal-card">
+    <div class="p-emoji" id="personal-emoji">🎄</div>
+    <h3 id="personal-title">С Новым годом!</h3>
+    <p id="personal-text">Пусть 2027-й принесёт вам счастье!</p>
+    <button class="btn" id="personal-close">Закрыть</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* --- личное поздравление после отсчёта --- */
+  var greetings = {
+    'мама':    { name: 'С Новым годом, мама!',    text: 'Спасибо за заботу, тепло и вкусный ужин в любой день. Пусть в новом году у тебя будет больше поводов улыбаться и меньше поводов уставать.', emoji: '🌸' },
+    'папа':    { name: 'С Новым годом, папа!',    text: 'Пусть 2027-й станет годом, когда всё задуманное получается с первого раза. Здоровья, сил и уверенности — ты наша опора.', emoji: '⭐' },
+    'макар':   { name: 'С Новым годом, Макар!',    text: 'Пусть новый год принесёт тебе как можно больше побед — и в играх, и в жизни. Мы с тобой отличная команда!', emoji: '🎮' },
+    'ваня':    { name: 'С Новым годом, Ваня!',    text: 'Здоровья, сил и смелости на весь год! Пусть всё, что задумал, сбудется — а мы всегда рядом, если что.', emoji: '🚀' },
+    'сережа':  { name: 'С Новым годом, Серёжа!',    text: 'Пусть 2027-й будет полным приключений: новые друзья, яркие идеи и куча поводов для смеха.', emoji: '⚡' },
+    'федя':    { name: 'С Новым годом, Федя!',    text: 'Расти большим, не скучай и знай: есть брат — значит есть лучший друг. С Новым годом!', emoji: '🔥' },
+    'бабушка': { name: 'С Новым годом, бабушка!', text: 'Пусть каждый день приносит что-то радостное, а здоровье будет крепким. Мы очень тебя любим — и это не только в Новый год!', emoji: '🌷' },
+    'дедушка': { name: 'С Новым годом, дедушка!', text: 'Мира, добра и бодрости на весь год! И побольше интересных историй — мы всегда готовы слушать.', emoji: '🌲' }
+  };
+  var aliases = { 'мама':'мама', 'маме':'мама', 'папа':'папа', 'папе':'папа',
+    'макар':'макар', 'макару':'макар', 'ваня':'ваня', 'вани':'ваня', 'ваню':'ваня', 'сережа':'сережа', 'серёжа':'сережа', 'сереже':'сережа', 'федя':'федя', 'феде':'федя', 'брат':'макар', 'братик':'макар',
+    'бабушка':'бабушка', 'бабушке':'бабушка', 'дедушка':'дедушка', 'дедушке':'дедушка' };
+  
+  var who = (new URLSearchParams(location.search).get('to') || '').toLowerCase().trim();
+  var greeting = aliases[who] ? greetings[aliases[who]] : null;
+  var overlay = document.getElementById('personal-overlay');
+  var personalShown = false;
+  function showCard(emoji, title, text){
+    if (!overlay) return;
+    document.getElementById('personal-emoji').textContent = emoji;
+    document.getElementById('personal-title').textContent = title;
+    document.getElementById('personal-text').textContent = text;
+    overlay.classList.add('show');
+  }
+  function showPersonal(){
+    if (!greeting || personalShown) return;
+    personalShown = true;
+    showCard(greeting.emoji, greeting.name, greeting.text);
+  }
+  document.getElementById('personal-close').addEventListener('click', function(){
+    overlay.classList.remove('show');
+  });
+  /* ==========================================================
+     ПАСХАЛКИ В КНОПКЕ «САЛЮТ» — менять только в этом блоке
+
+     clicks — сколько раз нужно нажать кнопку «Салют»,
+     type   — 'greeting' : открыть личное поздравление (по ссылке ?to=,
+               без ссылки показывается случайное поздравление),
+              'text'    : показать пасхалку из полей ниже.
+     Пасхалки срабатывают по очереди: сначала первая, потом вторая…
+
+     ЗАГОТОВКА ЕЩЁ ОДНОЙ ПАСХАЛКИ — просто добавьте в список строку:
+       { clicks: 10, type: 'text', emoji: '🎁',
+         title: 'Заголовок пасхалки', text: 'Текст пасхалки.' },
+     и она появится сама, ничего больше править не нужно.
+     ========================================================== */
+  var easterEggs = [
+    { clicks: 5, type: 'greeting' }
+  ];
+
+  /* --- обратный отсчёт до Нового года --- */
+  var target = new Date(2027, 0, 1, 0, 0, 0);
+  var dEl = document.getElementById('cd-d'),
+      hEl = document.getElementById('cd-h'),
+      mEl = document.getElementById('cd-m'),
+      sEl = document.getElementById('cd-s'),
+      hero = document.querySelector('.hero');
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  var impatient = document.getElementById('impatient');
+  function tick(){
+    var diff = target - new Date();
+    if (diff <= 0){ hero.classList.add('done'); if (impatient) impatient.style.display = 'none'; showPersonal(); return; }
+    if (impatient) impatient.style.display = 'block';
+    var s = Math.floor(diff / 1000);
+    dEl.textContent = pad(Math.floor(s / 86400));
+    hEl.textContent = pad(Math.floor(s / 3600) % 24);
+    mEl.textContent = pad(Math.floor(s / 60) % 60);
+    sEl.textContent = pad(s % 60);
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  /* --- снежинки --- */
+  var snow = document.getElementById('snow'), sctx = snow.getContext('2d'), flakes = [];
+  function sizeSnow(){ snow.width = window.innerWidth; snow.height = window.innerHeight; }
+  sizeSnow();
+  window.addEventListener('resize', sizeSnow);
+  if (!reduced){
+    for (var i = 0; i < 110; i++){
+      flakes.push({ x: Math.random()*snow.width, y: Math.random()*snow.height,
+        r: Math.random()*2.2 + 0.8, s: Math.random()*0.8 + 0.3, d: Math.random()*6.28 });
+    }
+    (function snowLoop(){
+      sctx.clearRect(0, 0, snow.width, snow.height);
+      sctx.fillStyle = 'rgba(255,255,255,.75)';
+      for (var j = 0; j < flakes.length; j++){
+        var f = flakes[j];
+        f.y += f.s; f.d += 0.01; f.x += Math.sin(f.d) * 0.4;
+        if (f.y > snow.height + 5){ f.y = -5; f.x = Math.random()*snow.width; }
+        sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, 7); sctx.fill();
+      }
+      requestAnimationFrame(snowLoop);
+    })();
+  }
+
+  /* --- салют --- */
+  var fx = document.getElementById('fx'), fctx = fx.getContext('2d');
+  function sizeFx(){ fx.width = window.innerWidth; fx.height = window.innerHeight; }
+  sizeFx();
+  window.addEventListener('resize', sizeFx);
+  var parts = [], raf = null;
+  var colors = ['#f6c94a', '#e2554f', '#9fd8ff', '#3fbf8f', '#ffe29a'];
+  function startFx(){
+    if (!raf) raf = requestAnimationFrame(fxStep);
+  }
+  function fxStep(){
+    fctx.clearRect(0, 0, fx.width, fx.height);
+    parts = parts.filter(function(p){ return p.life > 0; });
+    for (var i = 0; i < parts.length; i++){
+      var p = parts[i];
+      p.x += p.vx; p.y += p.vy;
+      p.vx *= 0.985; p.vy = p.vy * 0.985 + 0.05;
+      p.life -= 1;
+      fctx.globalAlpha = Math.max(p.life / 90, 0);
+      fctx.fillStyle = p.color;
+      fctx.beginPath(); fctx.arc(p.x, p.y, 2.4, 0, 7); fctx.fill();
+    }
+    fctx.globalAlpha = 1;
+    if (parts.length){ raf = requestAnimationFrame(fxStep); }
+    else { raf = null; fctx.clearRect(0, 0, fx.width, fx.height); }
+  }
+  function burst(x, y){
+    var base = colors[Math.floor(Math.random() * colors.length)];
+    for (var i = 0; i < 60; i++){
+      var a = Math.random() * Math.PI * 2, v = Math.random() * 4 + 2;
+      parts.push({ x:x, y:y, vx:Math.cos(a)*v, vy:Math.sin(a)*v,
+        life:60 + Math.random()*30, color: Math.random() < 0.7 ? base : colors[Math.floor(Math.random()*colors.length)] });
+    }
+    startFx();
+  }
+  /* --- пасхалки в кнопке «Салют» --- */
+  var eggClicks = 0, eggState = [];
+  function triggerEgg(egg){
+    if (egg.type === 'greeting'){
+      if (greeting){ showPersonal(); return; }
+      /* если человек пришёл без личной ссылки — покажем случайное поздравление */
+      var names = Object.keys(greetings);
+      if (names.length){
+        var rand = greetings[names[Math.floor(Math.random() * names.length)]];
+        showCard(rand.emoji, rand.name, rand.text);
+        return;
+      }
+    }
+    showCard(egg.emoji || '🥚', egg.title || 'Пасхалка!', egg.text || '');
+  }
+  function checkEggs(){
+    eggClicks++;
+    for (var i = 0; i < easterEggs.length; i++){
+      if (!eggState[i] && eggClicks >= (easterEggs[i].clicks || 1)){
+        eggState[i] = true;
+        triggerEgg(easterEggs[i]);
+      }
+    }
+  }
+  document.getElementById('fireworks-btn').addEventListener('click', function(){
+    checkEggs();
+    for (var i = 0; i < 4; i++){
+      (function(k){
+        setTimeout(function(){
+          burst(fx.width * (0.2 + Math.random()*0.6), fx.height * (0.15 + Math.random()*0.35));
+        }, k * 260);
+      })(i);
+    }
+  });
+
+  /* --- плавное появление блоков --- */
+  if ('IntersectionObserver' in window && !reduced){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(function(el){
+      el.classList.add('reveal-init');
+      io.observe(el);
+    });
+  }
+})();
+</script>
+</body>
+</html>
